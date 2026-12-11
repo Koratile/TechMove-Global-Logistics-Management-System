@@ -1,0 +1,20 @@
+@model TechMoveGLMS.Shared.Models.ClientDto
+@{
+    ViewData["Title"] = "Client Details";
+}
+<h1>Client Details</h1>
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">@Model.FirstName @Model.LastName</h5>
+        <p class="card-text">
+            <strong>Email:</strong> @Model.Email<br />
+            <strong>Phone:</strong> @Model.PhoneNumber<br />
+            <strong>Region:</strong> @Model.Region
+        </p>
+    </div>
+</div>
+<h3>Contracts (@Model.ContractCount)</h3>
+<p>
+    <a asp-controller="Contracts" asp-action="Index" class="btn btn-sm btn-outline-primary">View All Contracts</a>
+</p>
+<a asp-action="Index" class="btn btn-secondary">Back to List</a>

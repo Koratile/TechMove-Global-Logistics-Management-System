@@ -1,0 +1,209 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb4d);
+        background-size: 200% 200%;
+        animation: gradientBG 10s ease infinite;
+        border-radius: 20px;
+        padding: 60px 40px;
+        margin-bottom: 40px;
+        color: white;
+    }
+    @@keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        margin-bottom: 20px;
+    }
+    .stat-card:hover { transform: translateY(-5px); }
+    .stat-number { font-size: 48px; font-weight: bold; color: #1a2a6c; }
+    .stat-label { color: #666; font-size: 16px; margin-top: 10px; }
+    .quick-action {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: block;
+        color: #333;
+    }
+    .quick-action:hover {
+        background: #1a2a6c;
+        color: white;
+        transform: translateY(-3px);
+        text-decoration: none;
+    }
+    .recent-item {
+        border-left: 4px solid #1a2a6c;
+        margin-bottom: 15px;
+        padding: 12px 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .status-active { background: #28a745; color: white; }
+    .status-expired { background: #dc3545; color: white; }
+    .status-draft { background: #ffc107; color: #333; }
+    .status-onhold { background: #fd7e14; color: white; }
+</style>
+
+<div class="hero-section">
+    <div class="container">
+        <h1 style="font-size: 48px; margin-bottom: 20px;">🌍 Global Logistics Management System</h1>
+        <p style="font-size: 20px; opacity: 0.95;">Welcome back. Here's what's happening with TechMove Logistics today.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="clientCount">0</div>
+                <div class="stat-label">Active Clients</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="contractCount">0</div>
+                <div class="stat-label">Total Contracts</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="activeContractCount">0</div>
+                <div class="stat-label">Active Contracts</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="requestCount">0</div>
+                <div class="stat-label">Service Requests</div>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="mt-4 mb-3">⚡ Quick Actions</h3>
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <a asp-controller="Clients" asp-action="Create" class="quick-action">
+                <strong>Add New Client</strong>
+                <small class="d-block mt-2">Register a new logistics partner</small>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Contracts" asp-action="Create" class="quick-action">
+                <strong>Create Contract</strong>
+                <small class="d-block mt-2">Draft a new service agreement</small>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="ServiceRequests" asp-action="Index" class="quick-action">
+                <strong>View Requests</strong>
+                <small class="d-block mt-2">Monitor all service requests</small>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Contracts" asp-action="Index" class="quick-action">
+                <strong>Search Contracts</strong>
+                <small class="d-block mt-2">Find contracts by status or date</small>
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white"><h5 class="mb-0">📋 Recent Contracts</h5></div>
+                <div class="card-body" id="recentContracts"><p class="text-muted text-center">Loading...</p></div>
+                <div class="card-footer bg-white">
+                    <a asp-controller="Contracts" asp-action="Index" class="btn btn-sm btn-outline-primary">View All Contracts →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white"><h5 class="mb-0">🔧 Recent Service Requests</h5></div>
+                <div class="card-body" id="recentRequests"><p class="text-muted text-center">Loading...</p></div>
+                <div class="card-footer bg-white">
+                    <a asp-controller="ServiceRequests" asp-action="Index" class="btn btn-sm btn-outline-primary">View All Requests →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-warning" id="expiringAlert" style="display: none;">
+                <strong>⚠️ Attention:</strong> <span id="expiringCount"></span> contract(s) are expiring within the next 30 days.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+async function loadDashboardData() {
+    try {
+        const contractsRes = await fetch('/Contracts/GetStats');
+        const contracts = await contractsRes.json();
+        document.getElementById('contractCount').innerText = contracts.total || 0;
+        document.getElementById('activeContractCount').innerText = contracts.active || 0;
+
+        const clientsRes = await fetch('/Clients/GetCount');
+        const clientCount = await clientsRes.json();
+        document.getElementById('clientCount').innerText = clientCount;
+
+        const requestsRes = await fetch('/ServiceRequests/GetCount');
+        const requestCount = await requestsRes.json();
+        document.getElementById('requestCount').innerText = requestCount;
+
+        const recentContractsRes = await fetch('/Contracts/GetRecent?count=5');
+        const recentContracts = await recentContractsRes.json();
+        const contractsHtml = recentContracts.map(c => `
+            <div class="recent-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><strong>${c.clientName}</strong><div><small>Contract #${c.id}</small></div></div>
+                    <div><span class="status-badge status-${c.status.toLowerCase()}">${c.status}</span></div>
+                </div>
+                <div class="mt-2"><small>${new Date(c.startDate).toLocaleDateString()} → ${new Date(c.endDate).toLocaleDateString()}</small></div>
+            </div>`).join('');
+        document.getElementById('recentContracts').innerHTML = contractsHtml || '<p class="text-muted text-center">No contracts found.</p>';
+
+        const recentRequestsRes = await fetch('/ServiceRequests/GetRecent?count=5');
+        const recentRequests = await recentRequestsRes.json();
+        const requestsHtml = recentRequests.map(r => `
+            <div class="recent-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div><strong>${r.description}</strong><div><small>Contract #${r.contractId}</small></div></div>
+                    <div><small>$${r.usdAmount} USD</small></div>
+                </div>
+                <div class="mt-2"><small>${new Date(r.requestDate).toLocaleDateString()} | ${r.status}</small></div>
+            </div>`).join('');
+        document.getElementById('recentRequests').innerHTML = requestsHtml || '<p class="text-muted text-center">No service requests found.</p>';
+
+        const expiringRes = await fetch('/Contracts/GetExpiring?days=30');
+        const expiringCount = await expiringRes.json();
+        if (expiringCount > 0) {
+            document.getElementById('expiringAlert').style.display = 'block';
+            document.getElementById('expiringCount').innerText = expiringCount;
+        }
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        document.getElementById('recentContracts').innerHTML = '<p class="text-muted text-center">Unable to load data.</p>';
+        document.getElementById('recentRequests').innerHTML = '<p class="text-muted text-center">Unable to load data.</p>';
+    }
+}
+loadDashboardData();
+</script>
+}

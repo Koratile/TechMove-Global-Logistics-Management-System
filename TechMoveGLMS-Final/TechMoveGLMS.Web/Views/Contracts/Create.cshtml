@@ -1,0 +1,59 @@
+@model TechMoveGLMS.Web.Models.ContractCreateViewModel
+@{
+    ViewData["Title"] = "Create Contract";
+}
+<h1>Create Contract</h1>
+@if (TempData["PdfWarning"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <strong>Please note:</strong> @TempData["PdfWarning"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="form-group mb-3">
+        <label for="ClientId">Client</label>
+        <select name="ClientId" id="ClientId" class="form-control" required>
+            <option value="">-- Select a Client --</option>
+            @foreach (var client in Model.Clients)
+            {
+                <option value="@client.Id">@client.FullName (@client.Email)</option>
+            }
+        </select>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group mb-3">
+                <label for="StartDate">Start Date</label>
+                <input type="date" name="StartDate" id="StartDate" class="form-control"
+                       value="@Model.StartDate.ToString("yyyy-MM-dd")" required />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group mb-3">
+                <label for="EndDate">End Date</label>
+                <input type="date" name="EndDate" id="EndDate" class="form-control"
+                       value="@Model.EndDate.ToString("yyyy-MM-dd")" required />
+            </div>
+        </div>
+    </div>
+    <div class="form-group mb-3">
+        <label for="Status">Status</label>
+        <select name="Status" id="Status" class="form-control">
+            <option value="Draft">Draft</option>
+            <option value="Active">Active</option>
+        </select>
+    </div>
+    <div class="form-group mb-3">
+        <label for="ServiceLevel">Service Level</label>
+        <select name="ServiceLevel" id="ServiceLevel" class="form-control">
+            <option value="Standard">Standard</option>
+            <option value="Express">Express</option>
+            <option value="Premium">Premium</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Contract</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

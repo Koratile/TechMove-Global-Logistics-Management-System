@@ -1,0 +1,61 @@
+@model TechMoveGLMS.Shared.Models.CreateServiceRequestDto
+@{
+    ViewData["Title"] = "Create Service Request";
+    var contract = ViewBag.Contract as TechMoveGLMS.Shared.Models.ContractDto;
+}
+<h1>Create Service Request</h1>
+@if (contract != null)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Contract #@contract.Id</h5>
+            <p class="card-text">
+                <strong>Client:</strong> @contract.ClientName<br />
+                <strong>Service Level:</strong> @contract.ServiceLevel<br />
+                <strong>Status:</strong> <span class="badge bg-success">@contract.Status</span><br />
+                <strong>End Date:</strong> @contract.EndDate.ToShortDateString()
+            </p>
+        </div>
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="contractId" value="@Model.ContractId" />
+    <div class="form-group mb-3">
+        <label>Description</label>
+        <textarea name="description" class="form-control" rows="3"
+                  placeholder="Describe the logistics service required..." required></textarea>
+    </div>
+    <div class="form-group mb-3">
+        <label>Amount (USD)</label>
+        <input type="number" name="usdAmount" class="form-control"
+               step="0.01" min="0.01" placeholder="e.g. 1500.00" required
+               id="usdInput" oninput="estimateZAR()" />
+        <small class="text-muted">
+            Estimated ZAR: <span id="zarEstimate" class="fw-bold text-success">—</span>
+            (live rate fetched by API on submission)
+        </small>
+    </div>
+    <div class="form-group mb-3">
+        <label>Service Level</label>
+        <select name="serviceLevel" class="form-control">
+            <option value="standard">Standard</option>
+            <option value="express">Express</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success">Create Service Request</button>
+    <a asp-controller="Contracts" asp-action="Details"
+       asp-route-id="@Model.ContractId" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+<script>
+    // Rough estimate using approximate rate — actual rate fetched live by API
+    function estimateZAR() {
+        const usd = parseFloat(document.getElementById('usdInput').value) || 0;
+        const estimated = (usd * 18.50).toFixed(2);
+        document.getElementById('zarEstimate').innerText = usd > 0 ? `R ${estimated} (approx)` : '—';
+    }
+</script>
+}

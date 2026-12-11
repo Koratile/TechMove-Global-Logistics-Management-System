@@ -1,0 +1,116 @@
+AI TOOL DECLARATION- PROG7311 Part 2
+Student Nmae: Khumo Machoga
+Student Number: ST10396677
+
+I declare that i used the following AI tools in my :
+
+1. Tool: Copilot 
+	- Used creating xUnit test project and classes in the solution.
+	- Drafting sample validation logic for file handling.
+	- Migration of the database (using Initial Baseline). Errors occured when migrating the first time ( 'There is already an object named 'Clients').
+	- Structuring xUnit test classes properly.
+	- Used to generate test data outside of what I put in my SQL database.
+	- Migration of Triggers.
+	- Used to fix error: Microsoft.EntityFrameworkCore.DbUpdateException HResult=0x80131500
+	  Message=Could not save changes because the target(Client, Contacts, Service Request) table has database triggers. 
+	  => Fixed using OnModelCreating: 
+		 =>  modelBuilder.Entity<Contract>()
+				.ToTable(tb => tb.UseSqlOutputClause(false));
+
+             modelBuilder.Entity<Client>()
+                .ToTable(tb => tb.UseSqlOutputClause(false));
+
+             modelBuilder.Entity<ServiceRequest>()
+                .ToTable(tb => tb.UseSqlOutputClause(false));
+		=> Disables Output clause for the Contacts table, allowinf Entity Framework to run the database without conflicting triggers.
+		=> Used dotnet ef migrations add FixTriggerConflict and dotnet ef database update
+	- Fixed warning from EF Core's model validation of decimal properties:
+		-> Microsoft.EntityFrameworkCore.Model.Validation[30000]
+      No store type was specified for the decimal property 'ExchangeRateUsed' on entity type 'ServiceRequest'. 
+			=> modelBuilder.Entity><ServiceRequest>();
+					.Property(sr => sr.USDAmount)
+					.HasColumnType("decimal(18,2)");
+
+		-> Microsoft.EntityFrameworkCore.Model.Validation[30000]
+      No store type was specified for the decimal property 'USDAmount' on entity type 'ServiceRequest'. 
+			=> modelBuilder.Entity><ServiceRequest>();
+					.Property(sr => sr.ZARAmount)
+					.HasColumnType("decimal(18,2)");
+		
+		-> Microsoft.EntityFrameworkCore.Model.Validation[30000]
+      No store type was specified for the decimal property 'ZARAmount' on entity type 'ServiceRequest'.
+			=> modelBuilder.Entity><ServiceRequest>();
+					.Property(sr => sr.ExchangeRateUsed)
+					.HasColumnType("decimal(18,4)"); 
+	- Views (if you asked for help with Razor syntax
+
+	links: https://copilot.microsoft.com/chats/PMxNw8HU2A4C6SCfDmEkB
+		  https://copilot.microsoft.com/chats/K6vf2CnnWGv3xvzQ5Zgt5
+
+2. Tool : Deepseek
+	- Used to help intergrate API methods for my dashboard (was conflicting when i initially had an ApiController.cs file) 
+	- Used for fixing the dashboard => API endpoints were returning as empty data.
+								   => /Views/Home/Index.cshtml - Javascript fetch urls contained e.g. /api/contracts/stats and changed them to /Contracts/GetStatus
+	- Used to fix error: Error (active)
+		CS0103 :The name 'keyframes' does not exist in the current context TechMoveGLMS
+		C:\Users\lab_services_student\Documents\GitHub\prog7311-part-2-submission-slot-2-KhumoMachoga\TechMoveGLMS_ST10396677\TechMoveGLMS\Views\Home\Index.cshtml [line 16]
+				- @@keyframes gradientBG {
+				0% { background-position: 0% 50%; }
+				50% { background-position: 100% 50%; }
+				100% { background-position: 0% 50%; }
+			}
+	-syntax in ContractsController.cs ->public async Task<IActionResult> GetStatus() {} changed to => public async Task<IActionResult> GetStats() {}
+	-Advised to create a ContractCreateViewModel
+		=> When clicking 'Create New Contract' I was given an error -> Razor view (Contracts/Create.cshtml) is trying to access a property called Fullname on your Client model, 
+		but your Client class doesn’t actually have a property with that name.
+		=> Implemented ContractCreateViewModel that includes a FullName property for display purposes, and pass that to the view.
+
+	link: https://chat.deepseek.com/a/chat/s/843b81bd-4bc0-46bd-9a66-83697c2b3538
+
+
+3. Tool: ChatGPT / DeepSeek (This Chat Session)
+Used for Part 3 - SOA Decoupling, Docker & Integration Tests:
+
+Architecture & Decoupling:
+
+API Development:
+-Creating REST endpoints: GET /api/contracts (with filtering), POST /api-/contracts, PATCH /api/contracts/{id}/status, DELETE /api/contracts/{id}
+-Configuring Swagger/OpenAPI for API documentation
+-Setting up CORS to allow MVC to communicate with API
+
+
+MVC Frontend Refactoring:
+Removing direct database access from MVC Controllers
+-Fixing IApiClient interface and ApiClient class for HTTP communication
+-Adding PostAsync<T>, PutAsync<T>, DeleteAsync<T> generic methods for authentication
+
+Fixing Program.cs to include:
+-Session management
+
+Authentication Implementation:
+-Adding Cookie authentication to MVC
+-Storing JWT token in session and attaching to HttpClient requests
+
+Error Fixes in This Chat:
+Error	Solution:
+	CS1061: 'Contract' does not contain 'ContractNumber'	Changed to use Id instead
+	CS1061: 'IApiClient' does not contain 'PostAsync'	Added generic PostAsync<T> method
+	CS1061: 'IHealthChecksBuilder' no 'AddDbContextCheck'	Removed health checks from Program.cs
+	Unable to resolve HttpClient in CurrencyService	Added AddHttpClient<ICurrencyService, CurrencyService>()
+	.NET version mismatch (net8.0 vs net10.0)	Upgraded projects to net10.0
+	Docker connection string errors	Used service name sql-server-db in compose
+
+Integration Tests:
+-Creating TechMoveGLMS.IntegrationTests project
+-Writing tests for PATCH endpoints
+-Implementing "Create then Read" data integrity tests
+-Using WebApplicationFactory<Program> for in-memory testing
+
+Docker Containerization:
+
+C-reating docker-compose.yml with three services:
+-sql-server-db (SQL Server 2022)
+-glms-backend-api (Web API)
+-glms-frontend-web (MVC Frontend)
+-Configuring internal Docker networking using service names
+-Setting environment variables for database connection strings

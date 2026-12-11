@@ -1,0 +1,53 @@
+@model IEnumerable<TechMoveGLMS.Shared.Models.ServiceRequestDto>
+@{
+    ViewData["Title"] = "Service Requests";
+}
+<h1>Service Requests</h1>
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Contract ID</th>
+            <th>Description</th>
+            <th>USD Amount</th>
+            <th>ZAR Amount</th>
+            <th>Rate</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.RequestDate.ToShortDateString()</td>
+                <td>
+                    <a asp-controller="Contracts" asp-action="Details" asp-route-id="@item.ContractId">
+                        #@item.ContractId
+                    </a>
+                </td>
+                <td>@item.Description</td>
+                <td>$@item.USDAmount.ToString("F2")</td>
+                <td>R @item.ZARAmount.ToString("F2")</td>
+                <td>@item.ExchangeRateUsed.ToString("F4")</td>
+                <td>
+                    @{
+                        string badgeClass = item.Status switch
+                        {
+                            "Pending" => "bg-warning text-dark",
+                            "Approved" => "bg-info",
+                            "InProgress" => "bg-primary",
+                            "Completed" => "bg-success",
+                            "Rejected" => "bg-danger",
+                            _ => "bg-secondary"
+                        };
+                    }
+                    <span class="badge @badgeClass">@item.Status</span>
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,44 @@
+/* TechMove GLMS - site.css */
+body {
+    background-color: #f4f6f9;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.btn-primary {
+    background-color: #1a2a6c;
+    border-color: #1a2a6c;
+}
+
+.btn-primary:hover {
+    background-color: #142057;
+    border-color: #142057;
+}
+
+.table th {
+    background-color: #1a2a6c;
+    color: white;
+}
+
+.badge {
+    font-size: 13px;
+}
+
+footer {
+    padding: 20px 0;
+    color: #888;
+    text-align: center;
+    margin-top: 40px;
+    border-top: 1px solid #eee;
+}
